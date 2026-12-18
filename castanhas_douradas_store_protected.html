@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Castanhas Douradas | M.S</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--gold:#d7ad48;--gold2:#f4d987;--bg:#090909;--panel:#171512;--muted:#bdb6a7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f8f3e8;font-family:Tahoma,Arial,sans-serif}
+header{padding:24px 16px;text-align:center;background:linear-gradient(130deg,#050505,#241b0c,#050505);border-bottom:1px solid var(--gold)}
+.logo{font: bold 30px Georgia,serif;color:var(--gold2);letter-spacing:1px}.ms{color:var(--gold);font:22px Georgia,serif;margin-top:7px}
+.sub{color:var(--muted);font-size:13px;margin-top:8px}.wrap{max-width:1100px;margin:auto;padding:18px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:16px}
+button,.btn{background:linear-gradient(#f1d27d,#bd8d2d);color:#17120a;border:0;border-radius:9px;padding:10px 14px;font-weight:bold;cursor:pointer}
+button.secondary{background:#28231a;color:var(--gold2);border:1px solid #806326}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:13px}
+.card{background:linear-gradient(145deg,#1c1a16,#090909);border:1px solid #9b762b;border-radius:13px;overflow:hidden}
+.photo{height:130px;background:#211c12;display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:42px}
+.photo img{width:100%;height:100%;object-fit:cover}.info{padding:11px}.name{font-weight:bold;color:var(--gold2);font-size:16px}.price{color:#fff;margin:7px 0;font-size:14px}
+select,input{background:#0c0c0c;color:#fff;border:1px solid #79602c;border-radius:7px;padding:9px;max-width:100%}
+.card select{width:100%;margin:5px 0}.add{width:100%;margin-top:7px}
+.notice{margin:18px 0;padding:15px;border:1px solid #806326;border-radius:12px;background:#14110c;line-height:1.9}
+.notice strong{color:var(--gold2)}.cartline{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #393020;padding:9px 0}
+.cartline button{padding:4px 9px}.total{font-size:19px;color:var(--gold2);font-weight:bold;margin:12px 0}
+.admin{display:none;background:#15120d;border:1px solid #8e6b2c;border-radius:12px;padding:15px;margin:16px 0}
+.admin.show{display:block}.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:10px 0}
+footer{text-align:center;padding:22px;color:var(--muted);border-top:1px solid #49391b;font-size:13px}
+small{color:var(--muted)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+</style>
+</head>
+<body>
+<header><div class="logo">Castanhas Douradas</div><div class="ms">M.S</div><div class="sub">مكسرات • بذور • قهوة</div></header>
+<main class="wrap">
+<div class="toolbar"><div><strong style="color:var(--gold2)">منتجاتنا</strong><div><small>اختر المنتج وأضفه إلى السلة</small></div></div>
+<div class="row"><button class="secondary" onclick="toggleAdmin()">إدارة المنتجات</button><button onclick="document.getElementById('cart').scrollIntoView({behavior:'smooth'})">السلة (<span id="count">0</span>)</button></div></div>
+<section id="admin" class="admin">
+<h3 style="color:var(--gold2);margin-top:0">لوحة إدارة المنتجات</h3>
+<p><small>يمكنك إضافة منتج أو تعديل سعره وصورته من هذا الجهاز. التعديلات محفوظة في المتصفح الحالي.</small></p>
+<div class="formgrid">
+<input id="pname" placeholder="اسم المنتج">
+<input id="pprice" type="number" min="0" step=".01" placeholder="السعر بالدينار">
+<input id="pimage" type="file" accept="image/*">
+</div>
+<div class="row"><button onclick="saveProduct()">حفظ المنتج</button><button class="secondary" onclick="clearForm()">إلغاء التعديل</button></div>
+<div id="adminlist"></div>
+</section>
+<section id="products" class="grid"></section>
+<section class="notice"><strong>التوصيل: 10 دينار</strong><br>تتوفر خدمات مصرفية، والدفع نقداً عند الاستلام متاح.<br>لطلب التوصيل، يرجى إرسال الموقع عبر واتساب.</section>
+<section class="notice" id="cart"><h3 style="color:var(--gold2);margin-top:0">سلة الطلبات</h3><div id="cartitems"><small>السلة فارغة حالياً.</small></div><div class="total" id="grand">الإجمالي: 0.00 د.ل</div>
+<label><input type="checkbox" id="delivery" onchange="renderCart()"> أريد خدمة التوصيل (+10 د.ل)</label>
+<div style="margin-top:12px"><button onclick="sendOrder()">إرسال الطلب عبر WhatsApp</button></div>
+</section>
+</main>
+<footer>Castanhas Douradas • M.S<br>WhatsApp: +218 92 930 1792</footer>
+<script>
+const KEY='cd_products_v2';
+const starter=[
+{id:1,name:'كاجو',price:12,emoji:'🥜'},
+{id:2,name:'لوز',price:12,emoji:'🌰'},
+{id:3,name:'زريعة دوار الشمس',price:7,emoji:'🌻'},
+{id:4,name:'كاكاوية ملبسة',price:6,emoji:'🥜'},
+{id:5,name:'مقرمشات',price:5.5,emoji:'🥨'},
+{id:6,name:'بن قهوة فاخر',price:21,emoji:'☕',note:'240 جم'},
+{id:7,name:'كوب بطباعة حسب الرغبة',price:1.5,emoji:'☕',customText:true,note:'اكتب العبارة أو الاسم المطلوب طباعته'}
+];
+let products=JSON.parse(localStorage.getItem(KEY)||'null')||starter;
+
+localStorage.setItem(KEY,JSON.stringify(products));
+let cart=[],editing=null,uploaded='';
+function persist(){localStorage.setItem(KEY,JSON.stringify(products))}
+function money(n){return Number(n).toFixed(2)+' د.ل'}
+function render(){
+ document.getElementById('products').innerHTML=products.map(p=>`<article class="card"><div class="photo">${p.image?`<img src="${p.image}">`:p.emoji||'✦'}</div><div class="info"><div class="name">${esc(p.name)}</div><div class="price">${money(p.price)}${p.note?` — ${esc(p.note)}`:''}</div><button class="add" onclick="add(${p.id})">أضف إلى السلة</button></div></article>`).join('')||'<p>لا توجد منتجات بعد. افتح إدارة المنتجات لإضافة أول منتج.</p>';
+ renderAdmin();renderCart();
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function add(id){let p=products.find(x=>x.id===id);let note=p.note||'';if(p.customText){note=prompt('اكتب الاسم أو العبارة المطلوب طباعتها على الكوب:');if(note===null)return;note=note.trim();if(!note){alert('يرجى كتابة العبارة أو الاسم المطلوب طباعته');return}}cart.push({id,name:p.name,price:p.price,note});renderCart()}
+function renderCart(){
+ let box=document.getElementById('cartitems'),sum=0;
+ if(!cart.length)box.innerHTML='<small>السلة فارغة حالياً.</small>';
+ else box.innerHTML=cart.map((x,i)=>{let v=x.price;sum+=v;return `<div class="cartline"><span>${esc(x.name)} ${x.note?`— ${esc(x.note)}`:''}</span><span>${money(v)} <button class="secondary" onclick="removeItem(${i})">×</button></span></div>`}).join('');
+ let delivery=document.getElementById('delivery').checked?10:0;
+ document.getElementById('grand').textContent='الإجمالي: '+money(sum+delivery);
+ document.getElementById('count').textContent=cart.length;
+}
+function removeItem(i){cart.splice(i,1);renderCart()}
+function sendOrder(){
+ if(!cart.length){alert('أضف منتجاً إلى السلة أولاً');return}
+ let lines=cart.map(x=>`• ${x.name}${x.note?' - '+x.note:''} = ${x.price.toFixed(2)} LYD`);
+ let delivery=document.getElementById('delivery').checked;
+ let total=cart.reduce((s,x)=>s+x.price,0)+(delivery?10:0);
+ let msg='طلب جديد - Castanhas Douradas%0A'+encodeURIComponent(lines.join('\n'))+'%0A'+encodeURIComponent('التوصيل: '+(delivery?'نعم (+10 د.ل)':'بدون توصيل'))+'%0A'+encodeURIComponent('الإجمالي: '+total.toFixed(2)+' د.ل')+(delivery?'%0A'+encodeURIComponent('سأرسل موقعي للتوصيل.'):'');
+ window.open('https://wa.me/218929301792?text='+msg,'_blank');
+}
+async function toggleAdmin(){
+  const panel=document.getElementById('admin');
+  if(panel.classList.contains('show')){panel.classList.remove('show');return;}
+  const pin=prompt('أدخل رمز الإدارة');
+  if(pin===null)return;
+  try{
+    const bytes=new TextEncoder().encode(pin);
+    const digest=await crypto.subtle.digest('SHA-256',bytes);
+    const hash=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');
+    if(hash!=='0d0c9bc37ae955b26c8bfecc22fcd072c4ea5ce95947a5051b5ed7399bff4f2e'){
+      alert('رمز الإدارة غير صحيح');return;
+    }
+    panel.classList.add('show');
+  }catch(e){alert('تعذر التحقق من الرمز. افتح المتجر عبر اتصال آمن HTTPS.');}
+}
+function clearForm(){editing=null;uploaded='';pname.value='';pprice.value='';pimage.value=''}
+function saveProduct(){
+ let name=pname.value.trim(),price=Number(pprice.value);
+ if(!name||!Number.isFinite(price)||price<0){alert('اكتب اسم المنتج وسعر الكيلو بشكل صحيح');return}
+ if(editing!==null){let p=products.find(x=>x.id===editing);p.name=name;p.price=price;if(uploaded)p.image=uploaded}
+ else products.push({id:Date.now(),name,price,image:uploaded||''});
+ persist();clearForm();render()
+}
+pimage.addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>uploaded=r.result;r.readAsDataURL(f)});
+function renderAdmin(){
+ let el=document.getElementById('adminlist');
+ el.innerHTML='<hr><strong style="color:var(--gold2)">المنتجات الحالية</strong>'+products.map(p=>`<div class="cartline"><span>${esc(p.name)} — ${money(p.price)}${p.note?' — '+esc(p.note):''}</span><span><button class="secondary" onclick="editProduct(${p.id})">تعديل</button> <button class="secondary" onclick="deleteProduct(${p.id})">حذف</button></span></div>`).join('');
+}
+function editProduct(id){let p=products.find(x=>x.id===id);editing=id;pname.value=p.name;pprice.value=p.price;uploaded='';pimage.value='';document.getElementById('admin').scrollIntoView({behavior:'smooth'})}
+function deleteProduct(id){if(confirm('هل تريد حذف هذا المنتج؟')){products=products.filter(x=>x.id!==id);persist();render()}}
+render();
+</script>
+</body></html>
